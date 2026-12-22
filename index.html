@@ -52,7 +52,6 @@ header .solid{min-height:40px;padding:0 16px;font-size:14px}
       <a href="#bespoke" data-k="navBespoke">Bespoke</a>
       <a href="#watches" data-k="navWatches">Watches</a>
       <a href="#stones" data-k="navStones">Stones</a>
-      <a href="#prices" data-k="navPrices">Prices</a>
       <a href="#order" data-k="navOrder">How to order</a>
     </nav>
     <button id="lang" type="button" aria-label="Switch language">العربية</button>
@@ -296,43 +295,6 @@ html[dir=rtl] .arrows{flex-direction:row-reverse}
 .order .btn.solid{background:#fff;color:#111}.order .btn.solid:hover{background:#e8e6e1}
 @media (max-width:860px){.order .wrap{grid-template-columns:1fr}}
 </style>
-<style>
-.prices{background:#0f0f11}
-.prices h2{font-size:clamp(34px,4.2vw,52px);margin-bottom:10px}
-.prices .lead{color:#bdbbb6;margin:0 0 28px;max-width:62ch}
-.rng{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:28px}
-.rng div{padding:22px;border:1px solid #3a3221;border-radius:8px;background:linear-gradient(180deg,#1a1610,#121110)}
-.rng span{display:block;font-size:14px;color:#d9b45f}
-.rng b{display:block;font:600 clamp(30px,3.6vw,42px)/1.1 var(--serif);color:#f3e2b3;margin:6px 0 2px}
-.rng small{color:var(--mute);font-size:14px}
-.plist details{border-top:1px solid #2a2a2d}
-.plist details:last-child{border-bottom:1px solid #2a2a2d}
-.plist summary{cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:500 24px var(--serif);list-style:none}
-.plist summary::-webkit-details-marker{display:none}
-.plist summary::after{content:"+";font:400 24px var(--sans);color:var(--sapph-l)}
-.plist details[open] summary::after{content:"\2212"}
-.plist summary small{font:400 14px var(--sans);color:var(--mute);margin-inline-start:auto}
-.plist table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}
-.plist td{padding:10px 8px;border-top:1px solid #222;vertical-align:top}
-.plist td:first-child{padding-inline-start:0}
-.plist td.p{text-align:end;white-space:nowrap;color:#f3e2b3;font-variant-numeric:tabular-nums}
-.plist td .u{display:block;color:var(--mute);font-size:13px}
-.plist td .g{display:block;color:var(--mute);font-size:13px}
-.prices .fine{margin-top:22px;color:var(--mute);font-size:14px}
-</style>
-<section class="band prices" id="prices">
-  <div class="wrap">
-    <h2 data-k="priceT">Stone prices</h2>
-    <p class="lead" data-k="priceP">A guide to what stones cost before they are set. Every piece is quoted for you on WhatsApp.</p>
-    <div class="rng">
-      <div><span data-k="priceCol">Coloured gemstones</span><b>$25 – $3,000</b><small data-k="perCt">per carat</small></div>
-      <div><span data-k="priceNat">Natural diamonds</span><b>$300 – $4,000</b><small data-k="perCt2">per carat</small></div>
-    </div>
-    <div class="plist" id="plist"></div>
-    <p class="fine" data-k="priceFine">Prices are a guide and change with the market and the exact stone. Ask us on WhatsApp for a quote.</p>
-  </div>
-</section>
-
 <section class="band order" id="order">
   <div class="wrap">
     <div>
@@ -841,47 +803,5 @@ else {
 }
 </script>
 
-<script>
-{
-const R = (n,sz,g,p,u) => ({n,sz,g,p,u});
-const PL = [
- {k:"fancy", en:"Fancy diamonds", ar:"الألماس الملوّن", rows:[
-  R("Diamond","8.14 ct","","$370",""),R("Diamond, big","6 ct","","$1,050",""),R("Brown diamond (LB)","6.10 ct","","$450","per carat"),
-  R("Fancy diamond","6.10 ct","","$1,100",""),R("Diamonds, 2 pieces","","","$950","per carat"),R("Salt and pepper diamond","","","$400",""),
-  R("Diamond","5.10 ct","","$450","per carat"),R("Diamond","10.50 ct","","$350",""),R("Diamond","2.70 ct","","$600","per carat"),
-  R("Champagne diamonds","","","$750","per carat"),R("Huge fancy special","3 ct and up","Natural, no treatment, VS–SI","$1,050","per carat"),
-  R("Brown diamond","0.50 ct and up","","$1,850","per carat"),R("Champagne diamonds","","","$750 and $1,750",""),
-  R("Loose brown diamond","","","$550","per carat"),R("Loose yellow diamond","","","$450","per carat"),
-  R("Loose white diamond","","","$480","per carat"),R("Loose black diamond","","","$300","per carat")]},
- {k:"lab", en:"Lab diamonds", ar:"الألماس المختبري", rows:[
-  ...[["0.3","E VS1","$210"],["0.3","E VVS2","$230"],["0.3","D VS2","$250"],["0.3","D VVS2","$270"],["0.3","D VVS1","$300"],
-  ["0.5","E VS1","$350"],["0.5","E VVS2","$380"],["0.5","D VS1","$290"],["0.5","D VVS2","$340"],["0.6","D VS1","$290"],["0.6","D VVS2","$320"],
-  ["0.7","E VS1","$380"],["0.7","E VVS2","$500"],["0.7","D VS1","$360"],["0.8","D VVS2","$550"],["0.9","E VVS1","$750"],["0.9","D VS2","$550"],
-  ["1.0","E VS1","$490"],["1.0","E VVS2","$500"],["1.0","D VS1","$470"],["1.0","D VVS2","$480"],["1.5","D VVS2","$1,350"]].map(([c,g,p]) => R("Lab diamond",c+" ct",g,p,"")),
-  R("Lab diamond","5 ct","","650 KD · $2,110",""),R("Lab diamond, round, IGI certificate","3 ct","D VS1","315 KD",""),
-  R("Lab diamond","","D VVS1","200 KD","per carat"),R("Lab diamond","","D VS1","120 KD","per carat"),
-  R("Lab diamond","","E VS1","105 KD","per carat"),R("Lab diamond","","E VS2","110 KD","per carat")]},
- {k:"moi", en:"Moissanite", ar:"المويسانيت", rows:[
-  ...[["Pink","13.860"],["Blue","14.490"],["Yellow","12.000"],["Red","11.000"],["Black","7.820"],["White","8.000"]].map(([c,p]) => R("Moissanite, "+c.toLowerCase(),"Loose","",p+" KD","per carat")),
-  ...[0.5,1,2,3,4,5,6].map(c => R("Huge white moissanite",c+" ct","Round, heart, pear, princess",(c*10)+" KD","per stone")),
-  R("Huge yellow moissanite","0.5 ct","Round","25 KD","per stone"),R("Huge pink moissanite","1 ct","Pear","30 KD","per stone"),
-  R("Huge red moissanite","2 ct","Round","40 KD","per stone"),R("Huge red moissanite","3 ct","Round","70 KD","per stone")]},
- {k:"zir", en:"Zircon", ar:"الزركون", rows:[
-  R("Zircon, normal","","White only","0.250 KD","per carat"),R("Zircon, colours","","All colours","4 KD","per carat"),
-  R("Zircon, Austrian original","","","0.055 KD","per piece"),R("Zircon, medium","","","5 KD","per carat"),R("Zircon, biggest","","","5 KD","per carat")]},
- {k:"lab2", en:"Setting labour", ar:"أجرة الترصيع", rows:[
-  R("Diamond setting","","Bulk","0.950 KD","per stone"),R("Moissanite setting","","Bulk","0.750 KD","per stone"),
-  R("Zircon setting","","Bulk","0.600 KD","per stone"),R("Setting, small amount","","","5 KD","minimum")]}
-];
-const e = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const draw = () => {
-  const ar = document.documentElement.lang === "ar";
-  const open = [...document.querySelectorAll("#plist details[open]")].map(d => d.dataset.k);
-  document.getElementById("plist").innerHTML = PL.map(s => `<details data-k="${s.k}"${open.includes(s.k)?" open":""}><summary>${e(ar?s.ar:s.en)}<small>${s.rows.length}</small></summary><table>${s.rows.map(r => `<tr><td>${e(r.n)}${r.g?`<span class="g">${e(r.g)}</span>`:""}</td><td>${e(r.sz)}</td><td class="p">${e(r.p)}${r.u?`<span class="u">${e(r.u)}</span>`:""}</td></tr>`).join("")}</table></details>`).join("");
-};
-draw();
-new MutationObserver(draw).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
-}
-</script>
 </body>
 </html>
