@@ -119,8 +119,8 @@ const isBandOnly = () => S.layout === "none" && (S.type === "ring" || (S.type ==
 const hasBand = () => S.type === "ring" || (S.type === "bracelet" && ["bangle", "cuff"].includes(S.base)) || (S.type === "earrings" && ["hoop", "hoopfront", "huggie"].includes(S.base)) || (S.type === "necklace" && S.base === "collar");
 const hasChain = () => (S.type === "necklace" && !["riviera", "graduated", "collar"].includes(S.base)) || (S.type === "bracelet" && ["chain", "station"].includes(S.base));
 const two = () => (S.type === "ring" && S.layout === "toi") || (S.type === "bracelet" && S.base === "cuff") || (S.type === "necklace" && ["toi", "trio"].includes(S.base)) || (S.type === "earrings" && ["double", "chandelier"].includes(S.base));
-const lineOf = () => (S.type === "bracelet" && ["tennis", "tennis2", "station"].includes(S.base)) || (S.type === "necklace" && ["riviera", "graduated", "station"].includes(S.base)) || (S.type === "earrings" && ["line", "climber"].includes(S.base));
-const noHead = () => (S.type === "bracelet" && /tennis/.test(S.base)) || (S.type === "necklace" && ["riviera", "graduated", "cross"].includes(S.base)) || isBandOnly();
+const lineOf = () => (S.type === "bracelet" && ["tennis", "tennis2", "station"].includes(S.base)) || (S.type === "necklace" && ["riviera", "graduated", "station", "curve"].includes(S.base)) || (S.type === "earrings" && ["line", "climber"].includes(S.base));
+const noHead = () => (S.type === "bracelet" && /tennis/.test(S.base)) || (S.type === "necklace" && ["riviera", "graduated", "curve"].includes(S.base)) || isBandOnly();
 const CUTAR = {round: "بالقَصّة الدائرية", lite: "بالقَصّة الدائرية", oval: "بالقَصّة البيضاوية", cushion: "بقَصّة الكوشن", princess: "بقَصّة الأميرة", emerald: "بقَصّة الزمرد", asscher: "بقَصّة آشر", radiant: "بقَصّة الراديانت", pear: "بقَصّة الكمثرى", marquise: "بقَصّة الماركيز", heart: "بقَصّة القلب", trillion: "بالقَصّة المثلثة", baguette: "بقَصّة الباغيت", taper: "بقَصّة باغيت مستدقّة"};
 const stoneWord = (c, k) => ar() ? t(ST[k][0]) + (GEMS.isPearl(k) ? "" : " " + CUTAR[c]) : GEMS.isPearl(k) ? low(ST[k][0]) : `${low(GEMS.CUTS[c][0])} ${low(ST[k][0])}`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -165,7 +165,7 @@ const cutMap = Object.fromEntries(D.CUTS.map(k => [k, GEMS.CUTS[k][0]]));
 const stones = key => Object.entries(D.STONE_GROUPS).map(([g, l]) => `<h4>${t(g)}</h4><div class="g sm">${l.map(k => opt(key, k, img("stone-" + k), ST[k][0])).join("")}</div>`).join("");
 const metals = (key, same) => `<div class="g sm">${[...(same ? [["same", ["Same as band", "conic-gradient(#f6cf7c 0 33%,#eceae6 0 66%,#f3bfa6 0)"]]] : []), ...Object.entries(JEWEL.METALS)].map(([k, m]) => opt(key, k, `<i style="--c:${m[1]}"></i>`, m[0])).join("")}</div>`;
 const range = (key, a, b, st, name) => `<input type="range" id="r-${key}" data-r="${key}" min="${a}" max="${b}" step="${st}" value="${S[key]}" aria-label="${t(name)}">`;
-const accents = () => S.design !== "none" && !noHead() || S.bandStones !== "none" && hasBand() && !["rope", "beaded"].includes(S.band) || ["bar", "cross", "lariat", "trio", "drop", "line", "chandelier", "climber"].includes(S.base) || S.mix === "alt" && lineOf() || S.chain === "tennis" && hasChain() || S.band === "vine" && hasBand() || S.match !== "none" && S.type === "ring";
+const accents = () => S.design !== "none" && !noHead() || S.bandStones !== "none" && hasBand() && !["rope", "beaded"].includes(S.band) || ["bar", "lariat", "trio", "drop", "line", "chandelier", "climber"].includes(S.base) || S.mix === "alt" && lineOf() || S.chain === "tennis" && hasChain() || S.band === "vine" && hasBand() || S.match !== "none" && S.type === "ring";
 // a section: [key, heading, current choice, content, shown, starts open]
 const STEPS = {
   style: ["Style", () => { const F = D.FAMILIES[S.type], names = ["All", ...Object.keys(F)]; if (!names.includes(fam)) fam = "All"; const l = D.STYLES.filter(s => s.type === S.type && (fam === "All" || s.fam === fam));
@@ -180,7 +180,7 @@ const STEPS = {
     ["base", "Form", S.type === "ring" ? "" : t(D.BASE[S.type][S.base]), () => tiles("base", D.BASE[S.type], `base-${S.type}-`), S.type !== "ring"],
     ["hang", "How it joins the chain", t(D.HANG[S.hang]), () => tiles("hang", D.HANG, "hang-"), S.type === "necklace" && S.base === "pendant"],
     ["layout", "Main stones", t(D.LAYOUT[S.layout]), () => tiles("layout", D.LAYOUT, "layout-"), S.type === "ring"],
-    ["pos", "Position of the stone", t({single: "Upright", toi: "Upright", ew: "Sideways", none: "No main stone"}[S.layout]), () => words("layout", {single: "Upright", ew: "Sideways", ...(["bangle", "collar", "hoop"].includes(S.base) ? {none: "No main stone"} : {})}), S.type !== "ring" && ["pendant", "stud", "bangle", "chain", "tennis", "riviera", "graduated", "drop", "huggie", "collar", "hoop"].includes(S.base)],
+    ["pos", "Position of the stone", t({single: "Upright", toi: "Upright", ew: "Sideways", none: "No main stone"}[S.layout]), () => words("layout", {single: "Upright", ew: "Sideways", ...(["bangle", "collar", "hoop"].includes(S.base) ? {none: "No main stone"} : {})}), S.type !== "ring" && ["pendant", "stud", "bangle", "chain", "tennis", "riviera", "graduated", "curve", "drop", "huggie", "collar", "hoop"].includes(S.base)],
     ["design", "Around the main stone", t(D.DESIGN[S.design]), () => tiles("design", D.DESIGN, "design-"), !noHead()],
     ["setting", "How the stone is held", t(D.SETTING[S.setting]), () => tiles("setting", D.SETTING, "setting-"), !noHead()],
     ["sides", "Side stones", t(D.SIDES[S.sides]), () => tiles("sides", D.SIDES, "sides-"), S.type === "ring" && !isBandOnly() && S.layout !== "toi"],
@@ -246,11 +246,11 @@ const copyText = (x, ok) => navigator.clipboard.writeText(x).then(() => say(t(ok
 $("body").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.fam) { fam = b.dataset.fam; return ui(); }
-  if (b.dataset.st) { const s = D.STYLES[b.dataset.st]; change({...s.s, size: s.s.size !== D.DEFAULT.size ? s.s.size : S.size, unsure: S.unsure, eng: S.eng}); styleId = s.id; if (view) setView(0); ui(); keep(); return; }
+  if (b.dataset.st) { const s = D.STYLES.find(x => x.id === +b.dataset.st); change({...s.s, size: s.s.size !== D.DEFAULT.size ? s.s.size : S.size, unsure: S.unsure, eng: S.eng}); styleId = s.id; if (view) setView(0); ui(); keep(); return; }
   if (b.id === "unsure") { change({unsure: S.unsure ? 0 : 1}); return ui(); }
   if (b.dataset.k) {
     const k = b.dataset.k, v = typeof D.DEFAULT[k] === "number" ? +b.dataset.v : b.dataset.v, o = {[k]: v, grams: 0};
-    if (k === "base") { const like = D.STYLES.find(s => s.type === S.type && s.s.base === v)?.s; if (like) { ["chain", "chainW", "bandW", "band", "bandStones", "cover", "layout", "mix"].forEach(q => o[q] = like[q]); const small = s => ["tennis", "tennis2", "riviera", "cross"].includes(s); if (small(v) !== small(S.base) || v === "graduated" || S.base === "graduated") o.ct = like.ct; if (["cross", "climber"].includes(v)) o.design = "none"; } }
+    if (k === "base") { const like = D.STYLES.find(s => s.type === S.type && s.s.base === v)?.s; if (like) { ["chain", "chainW", "bandW", "band", "bandStones", "cover", "layout", "mix"].forEach(q => o[q] = like[q]); const small = s => ["tennis", "tennis2", "riviera", "curve"].includes(s); if (small(v) !== small(S.base) || v === "graduated" || S.base === "graduated") o.ct = like.ct; if (["curve", "climber"].includes(v)) o.design = "none"; } }
     if (k === "layout" && v === "none" && S.bandStones === "none" && S.type === "ring") Object.assign(o, {bandStones: "row", cover: "full"});
     if (k === "chain") o.chainW = v === "pearls" ? 1.6 : v === "tennis" ? 1.2 : S.chain === "pearls" ? .8 : S.chainW;
     if (k === "size") o.unsure = 0;

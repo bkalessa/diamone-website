@@ -342,14 +342,14 @@ function neckCurve(drop, vee = 0) { // closed curve lying on a neck, front lowes
   return new T.CatmullRomCurve3(Array.from({length: 96}, (_, i) => { const t = i / 96 * 2 * PI, f = (1 - Math.cos(t)) / 2; return V(62 * Math.sin(t) * (1 - vee * .55 * Math.exp(-((t < PI ? t : 2 * PI - t) ** 2) * 1.1)), drop * (f ** (1 - vee * .25)), -78 * f ** 1.15); }), true, "centripetal");
 }
 // the chain ends at a small loop on each shoulder of the setting, so the stone sits in line with it
-function fixedPendant(B, o, d, drop, w, ew) {
-  const S = B.S, cv = neckCurve(drop, .75), put = (y, z) => B.in(at(0, y, z).multiply(FACE), () => B.in(spinY(ew ? PI / 2 : 0), () => head(B, o)));
+function fixedPendant(B, d, drop, w, make, [lo, hi, mid] = [24, 54, 39]) {
+  const S = B.S, cv = neckCurve(drop, .75), put = (y, z) => B.in(at(0, y, z).multiply(FACE), make);
   // build the head once off stage to find its real edge, whatever the cut or design
   const g0 = B.g, i0 = B.inst, l0 = B.list, v0 = B.vol; B.g = new T.Group(); B.inst = {}; B.list = {}; put(0, 0);
   const pts = [], v = V(), eat = (geo, m) => { const a = geo.attributes.position, k = Math.max(1, Math.floor(a.count / 700)); for (let i = 0; i < a.count; i += k) { v.fromBufferAttribute(a, i).applyMatrix4(m); if (v.y > 0) pts.push([Math.hypot(v.x, v.y), Math.atan2(v.y, Math.abs(v.x)), v.x < 0 ? -1 : 1, v.z]); } };
   B.g.children.forEach(c => { eat(c.geometry, c.matrix); c.geometry.dispose(); }); Object.values(B.inst).forEach(q => q.a.forEach(m => eat(q.geo, m)));
   B.g = g0; B.inst = i0; B.list = l0; B.vol = v0;
-  const edge = sd => { let best = null; for (let a = 24; a <= 54; a += 3) { let q = null; pts.forEach(p => { if (p[2] === sd && Math.abs(p[1] - a * D2R) < .06 && (!q || p[0] > q[0])) q = p; }); if (q) { const sc = q[0] * (1 - Math.abs(a - 39) * .006); if (!best || sc > best.sc) best = {sc, r: q[0], a: a * D2R, z: q[3]}; } } return best || {r: d.w, a: .68, z: 0}; };
+  const edge = sd => { let best = null; for (let a = lo; a <= hi; a += 3) { let q = null; pts.forEach(p => { if (p[2] === sd && Math.abs(p[1] - a * D2R) < .06 && (!q || p[0] > q[0])) q = p; }); if (q) { const sc = q[0] * (1 - Math.abs(a - mid) * .006); if (!best || sc > best.sc) best = {sc, r: q[0], a: a * D2R, z: q[3]}; } } return best || {r: d.w, a: .68, z: 0}; };
   const r = clamp(w * .95, .62, 1.05), E = [1, -1].map(sd => ({sd, ...edge(sd)}));
   const onChain = x => { let b = null; for (let i = 0; i <= 700; i++) { const p = cv.getPoint(i / 700 * .3); if (!b || Math.abs(p.x - x) < Math.abs(b.x - x)) b = p; } return b; };
   E.forEach(e => { e.R = e.r + r * .72; e.x = e.R * Math.cos(e.a); e.y = e.R * Math.sin(e.a); e.c = onChain(e.x); });
@@ -361,7 +361,7 @@ function fixedPendant(B, o, d, drop, w, ew) {
   const ends = E.map(e => { const c = V(e.sd * e.x, cy + e.y, cz + e.z); let i = 0; for (; i < 700; i++) { const p = cv.getPoint(e.sd > 0 ? i / 2000 : 1 - i / 2000); if (Math.abs(p.x) > e.x && p.distanceTo(c) >= off) break; } return e.sd > 0 ? i / 2000 : 1 - i / 2000; });
   const open = new T.CatmullRomCurve3(Array.from({length: 121}, (_, i) => cv.getPoint(ends[0] + (ends[1] - ends[0]) * i / 120)), false, "centripetal"); open.ends = true;
   const first = open.getPoint(0); chain(B, open, S.chain, w, ["snake", "rope"].includes(S.chain) ? p => p.distanceTo(first) > .01 : undefined);
-  const big = Math.max(...pts.map(p => p[0])); return {y: cy + big * .25, r: Math.max(13, big * 2.6)};
+  const big = Math.max(...pts.map(p => p[0])); return {y: cy + big * .25, r: Math.max(13, big * (lo < 20 ? 1.6 : 2.6))};
 }
 function necklace(B) {
   const S = B.S, o = headOpts(S), d = dims(o), base = S.base, drop = {40: 48, 45: 74, 50: 100, 60: 150}[S.len] || 74, ew = S.layout === "ew", w = S.chainW || .8;
@@ -388,7 +388,14 @@ function necklace(B) {
     chain(B, cv, S.chain, w); const L = cv.getLength(), n = 7; for (let i = -3; i <= 3; i++) { const t = (i * 24 / L + 1) % 1, p = cv.getPointAt(t), oo = {...o, ct: S.ct * (i ? .5 : 1), design: i ? "none" : S.design, stone: S.mix === "alt" && i % 2 ? S.accent : S.stone}; B.in(at(p.x, p.y, p.z + .8).multiply(FACE), () => head(B, oo)); }
     return {y: 18, r: 56};
   }
-  if (isFixed(S)) return fixedPendant(B, o, d, drop, w, ew);
+  if (isFixed(S)) return fixedPendant(B, d, drop, w, () => B.in(spinY(ew ? PI / 2 : 0), () => head(B, o)));
+  if (base === "curve") { // stones along a gentle smile, largest in the middle
+    const n = 4, Rr = 24, list = []; let th = 0, last = 0;
+    for (let i = 0; i <= n; i++) { const oo = {...o, ct: S.ct * (1 - i * .15) ** 3}, q = dims(oo), hw = ew ? q.h : q.w; if (i) th += (last + hw + .25) / Rr; last = hw; list.push([i, th, oo]); if (i) list.push([-i, -th, oo]); }
+    const pt = (t, y) => V(Rr * Math.sin(t), y, -Rr * (1 - Math.cos(t)));
+    return fixedPendant(B, d, drop, w, () => { list.forEach(([i, t, oo]) => { const c = cut(isPearl(oo.stone) ? "round" : oo.cut), s = scale(oo.ct, oo.stone), p = pt(t, 0); B.stone(c.k, S.mix === "alt" && i % 2 ? S.accent : oo.stone, s, at(p.x, 0, p.z).multiply(spinY(t + (ew ? PI / 2 : 0))), {collet: 1, beads: 4, phase: .125, beadR: .3 / s}); });
+      B.metal(tube(Array.from({length: 25}, (_, i) => pt(-th * 1.02 + th * 2.04 * i / 24, -d.d * .6)), .5, false, 60, 8), B.band); }, [8, 32, 20]);
+  }
   chain(B, cv, S.chain, w);
   if (base === "lariat") {
     const l = 26 + d.h; B.stone("round", S.accent, .55, face(0, -1, 1), {collet: 1, beads: 4, beadR: .5});
@@ -399,11 +406,6 @@ function necklace(B) {
     const l = 24, y = -3 - l / 2, g = new T.BoxGeometry(3, l, 1.6); g.userData.vol = 4.8 * l; g.translate(0, y, .6); B.metal(g, B.band); bail(-1.4, .4);
     const n = 9, m = 2.1; for (let i = 0; i < n; i++) B.stone("round", S.accent, m / 6.5, face(0, y + (i - (n - 1) / 2) * m * 1.18, 1.42), {beads: 4, phase: .125, beadR: .5});
     hang(-3 - l - d.h - .4 - (S.design === "none" ? 0 : d.w * .7)); return {y: -14, r: 32};
-  }
-  if (base === "cross") {
-    const m = clamp(d.w * 1.5, 2.4, 6), p = [[0, -2], [0, -1], [0, 1], [0, 2], [0, 3], [-1, 0], [1, 0], [-2, 0], [2, 0]], y0 = -4 - m * 2.6; hang(y0, {...o, design: "none"});
-    const st = Math.max(d.w * 2, m) * 1.0; p.forEach(([x, z]) => B.stone("round", S.accent, st * .92 / 6.5, face(x * st, y0 - z * st - Math.sign(z) * (d.h - d.w), 1), {collet: 1, beads: 4, phase: .125, beadR: .4}));
-    B.metal(tube([V(0, y0 + st * 2.2, -.4), V(0, y0 - st * 3.2, -.4)], .7, false, 4, 8)); B.metal(tube([V(-st * 2.2, y0, -.4), V(st * 2.2, y0, -.4)], .7, false, 4, 8)); bail(y0 + st * 2.5 + (d.h - d.w) + 1.6, .6); return {y: y0 * .7, r: Math.max(22, st * 4.6)};
   }
   if (base === "trio" || base === "toi") {
     const fs = base === "trio" ? [[.3, S.accent, S.cut], [.55, S.stone2, S.cut2], [1, S.stone, S.cut]] : [[.8, S.stone2, S.cut2], [1, S.stone, S.cut]]; let y = -2.8; bail(-1.4, .5);

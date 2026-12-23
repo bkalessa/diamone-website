@@ -5,7 +5,7 @@ D.TYPES = {ring: "Rings", earrings: "Earrings", necklace: "Necklaces", bracelet:
 D.ONE = {ring: "ring", earrings: "earrings", necklace: "necklace", bracelet: "bracelet"};
 D.BASE = {
   earrings: {stud: "Studs", drop: "Drops", double: "Two-stone drops", line: "Line drops", chandelier: "Chandelier", climber: "Climbers", huggie: "Huggies with drop", hoop: "Hoops", hoopfront: "Front hoops"},
-  necklace: {pendant: "Pendant", toi: "Two-stone pendant", trio: "Three-stone drop", bar: "Bar pendant", cross: "Cross", lariat: "Lariat", station: "Stones along chain", riviera: "Rivière", graduated: "Graduated rivière", collar: "Collar"},
+  necklace: {pendant: "Pendant", toi: "Two-stone pendant", trio: "Three-stone drop", bar: "Bar pendant", curve: "Curved row", lariat: "Lariat", station: "Stones along chain", riviera: "Rivière", graduated: "Graduated rivière", collar: "Collar"},
   bracelet: {bangle: "Bangle", cuff: "Open cuff, two stones", tennis: "Tennis", tennis2: "Double tennis", chain: "Chain bracelet", station: "Five-stone chain"}
 };
 D.LAYOUT = {single: "One stone", ew: "Sideways stone", toi: "Two stones", none: "Band only"};
@@ -101,7 +101,7 @@ D.STYLES = [
   N("Two-stone pendant", "toi", {cut: "pear", stone: "em", cut2: "oval", stone2: "wd", ct: 1.6}),
   N("Three-stone drop", "trio", {cut: "pear", stone: "pd", cut2: "oval", stone2: "wd", ct: 2, metal: "rg"}),
   N("Bar pendant", "bar", {cut: "emerald", stone: "sa", ct: 1, chain: "paper"}),
-  N("Diamond cross", "cross", {ct: .35, stone: "wd", metal: "wg"}),
+  null, // keeps the numbers of the styles after it
   N("Lariat", "lariat", {cut: "pear", stone: "wd", ct: 1.8, chain: "snake"}),
   N("Stones along chain", "station", {ct: .8, setting: "bezel", stone: "wd"}),
   N("Rivière", "riviera", {ct: .35, metal: "wg"}),
@@ -128,14 +128,27 @@ D.STYLES = [
   B("Paperclip with moon", "chain", {ct: .6, stone: "sa", design: "crescent", chain: "paper", chainW: 1.5}),
   B("Five-stone chain", "station", {ct: 1.2, setting: "bezel", stone: "am", mix: "one"}),
   // new styles go last: the number of a style is also the number of its picture
-  N("Fixed bezel pendant", "pendant", {ct: .15, stone: "sa", setting: "bezel", hang: "fixed", chainW: .6, metal: "wg"})
-].map(([name, type, o], i) => ({id: i, name, type, s: {...D.DEFAULT, type, ...o}}));
+  N("Fixed bezel pendant", "pendant", {ct: .15, stone: "sa", setting: "bezel", hang: "fixed", chainW: .6, metal: "wg"}),
+  R("Pear solitaire", {cut: "pear", ct: 1.8, bandW: 1.8, metal: "yg"}),
+  R("Heart halo", {cut: "heart", stone: "ru", ct: 1.8, design: "halo", bandStones: "row", bandW: 2, metal: "wg"}),
+  R("Marquise halo", {cut: "marquise", stone: "aq", ct: 1.6, design: "halo", bandW: 2, metal: "yg"}),
+  E("Bezel studs", "stud", {ct: .6, stone: "em", setting: "bezel", metal: "yg"}),
+  E("Sapphire halo drops", "drop", {cut: "oval", stone: "sa", ct: 2, design: "halo", metal: "wg"}),
+  N("Fixed halo pendant", "pendant", {ct: .7, design: "halo", hang: "fixed", chainW: .6, metal: "wg"}),
+  N("Sideways emerald pendant", "pendant", {cut: "emerald", stone: "em", ct: 1.2, layout: "ew", hang: "fixed", chainW: .6}),
+  N("Sideways marquise pendant", "pendant", {cut: "marquise", stone: "aq", ct: .8, layout: "ew", setting: "bezel", hang: "fixed", chainW: .6, metal: "wg"}),
+  N("Fixed butterfly", "pendant", {ct: .5, stone: "psa", design: "butterfly", hang: "fixed", chainW: .6, metal: "rg"}),
+  N("Fixed pearl", "pendant", {stone: "pl", ct: 3, hang: "fixed", chainW: .6}),
+  N("Curved row", "curve", {ct: .3, chainW: .7, metal: "wg"}),
+  B("Bezel chain bracelet", "chain", {ct: .3, stone: "sa", setting: "bezel", chainW: .9, metal: "wg"}),
+  B("Butterfly chain bracelet", "chain", {ct: .4, stone: "pd", design: "butterfly", chainW: .9, metal: "rg"})
+].map((x, i) => x && ({id: i, name: x[0], type: x[1], s: {...D.DEFAULT, type: x[1], ...x[2]}})).filter(Boolean);
 
 // families, so the styles can be browsed in groups
 D.FAMILIES = {
-  ring: {"One stone": /^(Classic solitaire|Oval pavé|Split shank|Twist|Knife edge|Cathedral|Bezel|Sideways|Rope|Pearl$|Bypass)/, "Halo": /halo|Ballerina|Black diamond|Cluster/i, "Several stones": /three-stone|Trilogy|trillions|pears|shoulders|Toi/, "Flowers and nature": /Flower|Blossom|Starburst|Snowflake|Butterfly|Clover|Vine/, "Bands": /ternity|Wide pavé|Scattered|Triple|Hammered/, "Men's": /^Men/},
+  ring: {"One stone": /^(Classic solitaire|Oval pavé|Split shank|Twist|Knife edge|Cathedral|Bezel|Sideways|Pear solitaire|Rope|Pearl$|Bypass)/, "Halo": /halo|Ballerina|Black diamond|Cluster/i, "Several stones": /three-stone|Trilogy|trillions|pears|shoulders|Toi/, "Flowers and nature": /Flower|Blossom|Starburst|Snowflake|Butterfly|Clover|Vine/, "Bands": /ternity|Wide pavé|Scattered|Triple|Hammered/, "Men's": /^Men/},
   earrings: {"Studs": /studs/, "Drops": /drops?$|Chandelier/i, "Hoops and climbers": /hoops|Huggies|Climbers/i},
-  necklace: {"Pendants": /^(Solitaire|Halo|Bezel|Fixed bezel|Ballerina|Two-stone) pendant/, "Symbols": /Flower|Starburst|Butterfly|Clover|Moon|Heart|cross/, "Long drops": /Three-stone|Bar|Lariat/, "Collars and rivières": /rivière|collar|strand|along/i},
+  necklace: {"Pendants": /^(Solitaire|Halo|Bezel|Fixed bezel|Ballerina|Two-stone) pendant/, "Symbols": /Flower|Starburst|[Bb]utterfly|Clover|Moon|Heart/, "Long drops": /Three-stone|Bar|Lariat/, "Collars and rivières": /rivière|collar|strand|along/i},
   bracelet: {"Bangles": /bangle/, "Cuffs": /^(Open|Pavé) cuff/, "Tennis": /tennis/i, "Chains": /chain|Paperclip/i}
 };
 D.STYLES.forEach(s => { s.fam = Object.keys(D.FAMILIES[s.type]).find(f => D.FAMILIES[s.type][f].test(s.name)) || Object.keys(D.FAMILIES[s.type])[0]; });
