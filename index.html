@@ -37,6 +37,7 @@ header{position:sticky;top:0;z-index:5;background:rgba(11,11,12,.92);backdrop-fi
 header .wrap{display:flex;align-items:center;gap:18px;min-height:68px;padding-inline:max(5vw,16px);max-width:none}
 .mark{font:500 24px/1 "Cormorant Garamond",serif;letter-spacing:.32em;text-decoration:none;margin-inline-end:auto;white-space:nowrap}
 nav{display:flex;gap:22px}
+nav a[hidden]{display:none!important}
 nav a{text-decoration:none;color:var(--mute);font-size:15px}nav a:hover{color:var(--white)}
 #lang{background:none;border:1px solid #3a3a3d;color:var(--white);border-radius:999px;min-height:40px;padding:0 14px;font:500 14px/1 var(--sans);cursor:pointer}
 html[lang=en] #lang{font-family:"IBM Plex Sans Arabic",sans-serif}
@@ -53,6 +54,8 @@ header .solid{min-height:40px;padding:0 16px;font-size:14px}
       <a href="#bespoke" data-k="navBespoke">Bespoke</a>
       <a href="#watches" data-k="navWatches">Watches</a>
       <a href="#stones" data-k="navStones">Stones</a>
+      <a href="#book" data-k="navBook">Book</a>
+      <a href="#request" id="navReq" data-k="navReq" hidden>Send a design</a>
       <a href="#order" data-k="navOrder">How to order</a>
     </nav>
     <button id="lang" type="button" aria-label="Switch language">العربية</button>
@@ -93,6 +96,29 @@ header .solid{min-height:40px;padding:0 16px;font-size:14px}
     <img src="images/pendant.jpg" width="713" height="713" alt="Gold Arabic calligraphy pendant set with blue sapphires and a column of diamonds, on a black background" data-ka="altPendant">
     <figcaption><b data-k="capT">Arabic calligraphy pendant</b><span data-k="capS">18K gold · 0.90 ct natural Ceylon sapphires · 0.262 ct natural diamonds</span></figcaption>
   </figure>
+</section>
+
+<style>
+.book .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:center}
+.book img{width:100%;height:auto;border-radius:4px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.book h2{font-size:clamp(34px,4.2vw,52px);margin-bottom:16px}
+.book .mark{display:block;color:var(--mute);margin-bottom:22px}
+.book p{color:#cfcdc8;font-size:17px;max-width:52ch;margin:0 0 26px}
+@media (max-width:760px){.book .wrap{grid-template-columns:1fr}.book a.cov{max-width:260px}}
+</style>
+<section class="band light book" id="book">
+  <div class="wrap">
+    <a class="cov" href="book/Diamone-Gemstones-of-the-World.pdf"><img src="images/book-cover.jpg" width="900" height="1200" alt="Cover of the Diamoné book Gemstones of the World, with a rough and a cut tanzanite on black" loading="lazy"></a>
+    <div>
+      <span class="mark" aria-hidden="true">DIAMONÉ</span>
+      <h2 data-k="bookT">Gemstones of the World</h2>
+      <p data-k="bookP">Our 40-page guide to stones: where they come from, how to read clarity and a laboratory report, the four Cs of diamonds, and an atlas of 24 gems from ruby to pearl.</p>
+      <div class="cta">
+        <a class="btn solid" href="book/Diamone-Gemstones-of-the-World.pdf" data-k="bookR">Read the book</a>
+        <a class="btn line" href="book/Diamone-Gemstones-of-the-World.pdf" download data-k="bookD">Download PDF</a>
+      </div>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -264,6 +290,49 @@ html[dir=rtl] .arrows{flex-direction:row-reverse}
 </section>
 
 <style>
+.req .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px)}
+.req h2{font-size:clamp(34px,4.2vw,52px);margin-bottom:16px}
+.req p{color:#cfcdc8;max-width:46ch;margin:0 0 18px}
+.req form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.req label{display:flex;flex-direction:column;gap:6px;font-size:15px;color:#d9d7d2}
+.req .w{grid-column:1/-1}
+.req input,.req textarea{font:16px/1.4 var(--sans);color:var(--white);background:#0b0b0c;border:1px solid #55555a;border-radius:6px;padding:12px;min-height:48px;width:100%}
+.req textarea{min-height:120px;resize:vertical}
+.req input[type=file]{font-size:14px;color:var(--mute)}
+.req input::file-selector-button{font:500 14px var(--sans);color:#111;background:#e8e6e1;border:0;border-radius:999px;padding:8px 14px;margin-inline-end:10px;cursor:pointer}
+.req small{color:var(--mute);font-size:14px}
+.req .btn{justify-self:start}
+.req .ok,.req .err{border:1px solid #8e8d89;border-radius:6px;padding:12px 16px;margin:0;max-width:none;color:var(--white)}
+.req [hidden]{display:none}
+@media (max-width:860px){.req .wrap{grid-template-columns:1fr}}
+@media (max-width:520px){.req form{grid-template-columns:1fr}}
+</style>
+<section class="band light req" id="request" hidden>
+  <div class="wrap">
+    <div>
+      <h2 data-k="reqT">Send us your design</h2>
+      <p data-k="reqP">Upload a sketch, a photo or a drawing and tell us what you would like. We reply by email.</p>
+    </div>
+    <form id="reqForm" method="POST" enctype="multipart/form-data">
+      <p class="ok w" id="reqOk" role="status" data-k="reqOk" hidden>Thank you. We have your request and will reply by email.</p>
+      <input type="hidden" name="_subject" value="New design request from the Diamoné website">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_next" value="https://xn--diamon-gva.com/?sent=1#request">
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label><span data-k="reqN">Name</span><input name="name" autocomplete="name" required></label>
+      <label><span data-k="reqPh">Phone (optional)</span><input name="phone" type="tel" autocomplete="tel" dir="ltr"></label>
+      <label class="w"><span data-k="reqE">Email</span><input name="email" type="email" autocomplete="email" dir="ltr" required></label>
+      <label class="w"><span data-k="reqM">What would you like us to make?</span><textarea name="message" required></textarea></label>
+      <label><span data-k="reqF1">Your design</span><input type="file" name="design_1" accept="image/*,application/pdf"></label>
+      <label><span data-k="reqF2">Another file (optional)</span><input type="file" name="design_2" accept="image/*,application/pdf"></label>
+      <small class="w" data-k="reqS">Photos or PDF, under 10 MB in total. Sent to us by email through FormSubmit.</small>
+      <p class="err w" id="reqErr" role="alert" data-k="reqErr" hidden>Your files are over 10 MB together. Please choose smaller ones, or send them on WhatsApp.</p>
+      <button class="btn solid" data-k="reqB">Send request</button>
+    </form>
+  </div>
+</section>
+
+<style>
 .order{background:#1f1f22;color:#fff;border-top:1px solid #2a2a2d}
 .order .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px 60px;align-items:center}
 .order h2{font-size:clamp(36px,4.6vw,56px);margin-bottom:16px}
@@ -409,6 +478,10 @@ const AR = {
   stonesP:"نختار لك أحجاراً طبيعية تناسب تصميمك وميزانيتك، من الأحجار الصغيرة إلى الألماس الطبيعي الذي يتجاوز 8 قيراط.",
   orderT:"طريقة الطلب", orderP:"أرسل لنا القطعة التي أعجبتك أو فكرتك عبر واتساب أو إنستغرام، وسنرد عليك بالصور والتفاصيل والسعر.",
   orderS:"واتساب واتصال · إنستغرام ‎@diamonekw", ctaWa:"راسلنا عبر واتساب", ctaIg:"إنستغرام",
+  navBook:"الكتاب", navReq:"أرسل تصميمك",
+  bookT:"أحجار العالم الكريمة", bookP:"دليلنا إلى الأحجار في 40 صفحة باللغة الإنجليزية: مصادرها، وكيف تقرأ النقاء وتقرير المختبر، ومعايير الألماس الأربعة، وأطلس يضم 24 حجراً من الياقوت الأحمر إلى اللؤلؤ.", bookR:"اقرأ الكتاب", bookD:"تحميل PDF",
+  reqT:"أرسل لنا تصميمك", reqP:"ارفع رسمة أو صورة وأخبرنا بما تريد، وسنرد عليك عبر البريد الإلكتروني.", reqOk:"شكراً لك. وصلنا طلبك وسنرد عليك عبر البريد الإلكتروني.",
+  reqN:"الاسم", reqPh:"الهاتف (اختياري)", reqE:"البريد الإلكتروني", reqM:"ماذا تريد أن نصنع لك؟", reqF1:"تصميمك", reqF2:"ملف آخر (اختياري)", reqS:"صور أو PDF، أقل من 10 ميغابايت في المجموع. تصلنا بالبريد الإلكتروني عبر FormSubmit.", reqErr:"مجموع الملفات أكبر من 10 ميغابايت. اختر ملفات أصغر أو أرسلها عبر واتساب.", reqB:"إرسال الطلب",
   foot:"مجوهرات راقية · الكويت", copy:"© 2026 ديامونيه"
 };
 const MSG = {
@@ -485,6 +558,17 @@ try { start = localStorage.getItem("diamone-lang") || "en"; } catch(e) {}
 if (location.hash === "#ar") start = "ar";
 if (location.hash === "#en") start = "en";
 setLang(start);
+}
+</script>
+<script>
+{
+const FORM_CODE = ""; // private FormSubmit code; the form stays hidden until this is set
+const f = document.getElementById("reqForm"), err = document.getElementById("reqErr");
+if (FORM_CODE) { f.action = "https://formsubmit.co/" + FORM_CODE; document.querySelectorAll("#request,#navReq").forEach(e => e.hidden = false); }
+const tooBig = () => [...f.querySelectorAll("[type=file]")].reduce((t, i) => t + (i.files[0]?.size || 0), 0) > 9.8e6;
+f.addEventListener("change", () => err.hidden = !tooBig());
+f.addEventListener("submit", e => { if (tooBig()) { e.preventDefault(); err.hidden = false; } });
+if (new URLSearchParams(location.search).get("sent")) document.getElementById("reqOk").hidden = false;
 }
 </script>
 <script src="maker/js/gold.js"></script>
