@@ -1,6 +1,6 @@
 // Everything a client can choose, and the ready-made styles that start a design.
 const D = {};
-D.DEFAULT = {type: "ring", base: "", design: "none", setting: "claw4", layout: "single", cut: "round", stone: "wd", ct: 1.2, cut2: "pear", stone2: "wd", accent: "wd", accent2: "wd", sides: "none", sideStone: "wd", band: "soft", bandW: 2.2, bandStones: "none", cover: "half", metal: "yg", head: "same", finish: "polished", size: 6.5, chain: "cable", chainW: .8, len: 45, wrist: "M", drop: "M", mix: "one", match: "none", matchStones: "row", eng: "", grams: 0, unsure: 0};
+D.DEFAULT = {type: "ring", base: "", design: "none", setting: "claw4", layout: "single", cut: "round", stone: "wd", ct: 1.2, cut2: "pear", stone2: "wd", accent: "wd", accent2: "wd", sides: "none", sideStone: "wd", band: "soft", bandW: 2.2, bandStones: "none", cover: "half", metal: "yg", head: "same", finish: "polished", size: 6.5, chain: "cable", chainW: .8, hang: "loop", len: 45, wrist: "M", drop: "M", mix: "one", match: "none", matchStones: "row", eng: "", grams: 0, unsure: 0};
 D.TYPES = {ring: "Rings", earrings: "Earrings", necklace: "Necklaces", bracelet: "Bracelets"};
 D.ONE = {ring: "ring", earrings: "earrings", necklace: "necklace", bracelet: "bracelet"};
 D.BASE = {
@@ -16,6 +16,7 @@ D.BAND = {soft: "Classic", flat: "Flat", knife: "Knife edge", dome: "Domed", tap
 D.BSTONES = {none: "Plain", row: "Pavé", rows: "Wide pavé", shared: "Claw-set", channel: "Channel", bagu: "Baguettes", marq: "Marquise", dots: "Scattered"};
 D.COVER = {third: "Shoulders", half: "Half way", full: "All around"};
 D.CHAIN = {cable: "Cable", snake: "Snake", rope: "Rope", paper: "Paperclip", beads: "Beads", pearls: "Pearls", tennis: "Diamond line"};
+D.HANG = {loop: "Hanging loop", fixed: "Fixed on both sides"};
 D.MATCH = {none: "No band", single: "One band", double: "Two bands"};
 D.CUTS = ["round", "oval", "cushion", "princess", "emerald", "asscher", "radiant", "pear", "marquise", "heart", "trillion", "baguette"];
 D.WRIST = {S: "Small", M: "Medium", L: "Large", XL: "Extra large"};
@@ -125,14 +126,16 @@ D.STYLES = [
   B("Double tennis", "tennis2", {ct: .15, stone: "wd", metal: "yg"}),
   B("Chain with stone", "chain", {cut: "marquise", stone: "pa", ct: 1.6, metal: "wg"}),
   B("Paperclip with moon", "chain", {ct: .6, stone: "sa", design: "crescent", chain: "paper", chainW: 1.5}),
-  B("Five-stone chain", "station", {ct: 1.2, setting: "bezel", stone: "am", mix: "one"})
+  B("Five-stone chain", "station", {ct: 1.2, setting: "bezel", stone: "am", mix: "one"}),
+  // new styles go last: the number of a style is also the number of its picture
+  N("Fixed bezel pendant", "pendant", {ct: .15, stone: "sa", setting: "bezel", hang: "fixed", chainW: .6, metal: "wg"})
 ].map(([name, type, o], i) => ({id: i, name, type, s: {...D.DEFAULT, type, ...o}}));
 
 // families, so the styles can be browsed in groups
 D.FAMILIES = {
   ring: {"One stone": /^(Classic solitaire|Oval pavé|Split shank|Twist|Knife edge|Cathedral|Bezel|Sideways|Rope|Pearl$|Bypass)/, "Halo": /halo|Ballerina|Black diamond|Cluster/i, "Several stones": /three-stone|Trilogy|trillions|pears|shoulders|Toi/, "Flowers and nature": /Flower|Blossom|Starburst|Snowflake|Butterfly|Clover|Vine/, "Bands": /ternity|Wide pavé|Scattered|Triple|Hammered/, "Men's": /^Men/},
   earrings: {"Studs": /studs/, "Drops": /drops?$|Chandelier/i, "Hoops and climbers": /hoops|Huggies|Climbers/i},
-  necklace: {"Pendants": /^(Solitaire|Halo|Bezel|Ballerina|Two-stone) pendant/, "Symbols": /Flower|Starburst|Butterfly|Clover|Moon|Heart|cross/, "Long drops": /Three-stone|Bar|Lariat/, "Collars and rivières": /rivière|collar|strand|along/i},
+  necklace: {"Pendants": /^(Solitaire|Halo|Bezel|Fixed bezel|Ballerina|Two-stone) pendant/, "Symbols": /Flower|Starburst|Butterfly|Clover|Moon|Heart|cross/, "Long drops": /Three-stone|Bar|Lariat/, "Collars and rivières": /rivière|collar|strand|along/i},
   bracelet: {"Bangles": /bangle/, "Cuffs": /^(Open|Pavé) cuff/, "Tennis": /tennis/i, "Chains": /chain|Paperclip/i}
 };
 D.STYLES.forEach(s => { s.fam = Object.keys(D.FAMILIES[s.type]).find(f => D.FAMILIES[s.type][f].test(s.name)) || Object.keys(D.FAMILIES[s.type])[0]; });

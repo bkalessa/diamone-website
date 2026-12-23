@@ -94,6 +94,7 @@ function clawAt(c, n) {
   if (c.k === "marquise" && n >= 6) a = [-90, 90, 25, 155, 205, 335];
   return a.map(d => { const u = Math.cos(d * D2R), w = Math.sin(d * D2R), corner = ["rect", "step", "prin"].some(() => false); let best = 0, bd = 9; for (let i = 0; i < 240; i++) { const p = c.at(i / 240), x = p[0] / c.w, y = p[1] / c.h, l = Math.hypot(x, y), dd = 1 - (x * u + y * w) / l; if (dd < bd) { bd = dd; best = i / 240; } } return best; });
 }
+const isFixed = S => S.type === "necklace" && S.base === "pendant" && S.hang === "fixed";
 function claws(B, c, s, n, baseY, r) {
   const R = c.R * s, dp = c.depth * s, top = c.top * s;
   clawAt(c, n).forEach(q => {
@@ -107,7 +108,7 @@ function claws(B, c, s, n, baseY, r) {
 function setting(B, c, s, kind, baseY) {
   const R = c.R * s, dp = c.depth * s, r = clamp(.17 + R * .05, .22, .46);
   if (kind === "bezel") {
-    const w = clamp(R * .16, .45, 1), y1 = c.top * s * .45;
+    const w = isFixed(B.S) ? clamp(R * .34, .55, 1.15) : clamp(R * .16, .45, 1), y1 = c.top * s * .45;
     B.metal(loft(c, [[[1, -.06, 0], [1, -.03, y1]], [[1, -.03, y1], [1, w * .3, y1 + .1], [1, w * .7, y1 + .06], [1, w, y1 - .12]], [[1, w, y1 - .12], [1, w, -.25 * R], [.86, w * .8, -.55 * dp], [.55, w * .5, Math.min(baseY, -dp)]]], s));
     return w;
   }
@@ -322,7 +323,7 @@ function bracelet(B) {
 // ---------- chains ----------
 function chain(B, curve, kind, w, mask = () => true) {
   const L = curve.getLength(), mat = B.band, up0 = V(0, 0, 1);
-  const run = (step, f) => { const n = Math.round(L / step); for (let i = 0; i < n; i++) { const t = i / n, p = curve.getPointAt(t); if (!mask(p)) continue; const X = curve.getTangentAt(t), Z = up0.clone().addScaledVector(X, -up0.dot(X)); if (Z.lengthSq() < 1e-3) Z.set(0, 1, 0); Z.normalize(); f(frame(p, X, Z.clone().cross(X), Z), i); } };
+  const run = (step, f) => { const n = Math.round(L / step); for (let i = 0; i < n + (curve.ends ? 1 : 0); i++) { const t = i / n, p = curve.getPointAt(t); if (!mask(p)) continue; const X = curve.getTangentAt(t), Z = up0.clone().addScaledVector(X, -up0.dot(X)); if (Z.lengthSq() < 1e-3) Z.set(0, 1, 0); Z.normalize(); f(frame(p, X, Z.clone().cross(X), Z), i); } };
   const rx = a => new T.Matrix4().makeRotationX(a);
   if (kind === "cable") run(w * 1.5, (m, i) => B.push("lk", unit("link", () => new T.TorusGeometry(1, .24, 8, 18)), mat, m.multiply(rx(i % 2 ? PI / 4 : -PI / 4)).scale(V(w, w * .72, w * .8))));
   else if (kind === "paper") run(w * 5.2, (m, i) => B.push("pc", unit("paper", () => { const p = [], a = 2.6, b = .8; for (let j = 0; j < 40; j++) { const t = j / 40 * 2 * PI, c = Math.cos(t), s = Math.sin(t); p.push(V(a * Math.sign(c) * Math.abs(c) ** .5, b * Math.sign(s) * Math.abs(s) ** .5, 0)); } return tube(p, .24, true, 60, 8); }), mat, m.multiply(rx(i % 2 ? PI / 2.6 : -.3)).scale(V(w * 1.15, w * 1.15, w * 1.15))));
@@ -339,6 +340,28 @@ function chain(B, curve, kind, w, mask = () => true) {
 
 function neckCurve(drop, vee = 0) { // closed curve lying on a neck, front lowest point at the origin
   return new T.CatmullRomCurve3(Array.from({length: 96}, (_, i) => { const t = i / 96 * 2 * PI, f = (1 - Math.cos(t)) / 2; return V(62 * Math.sin(t) * (1 - vee * .55 * Math.exp(-((t < PI ? t : 2 * PI - t) ** 2) * 1.1)), drop * (f ** (1 - vee * .25)), -78 * f ** 1.15); }), true, "centripetal");
+}
+// the chain ends at a small loop on each shoulder of the setting, so the stone sits in line with it
+function fixedPendant(B, o, d, drop, w, ew) {
+  const S = B.S, cv = neckCurve(drop, .75), put = (y, z) => B.in(at(0, y, z).multiply(FACE), () => B.in(spinY(ew ? PI / 2 : 0), () => head(B, o)));
+  // build the head once off stage to find its real edge, whatever the cut or design
+  const g0 = B.g, i0 = B.inst, l0 = B.list, v0 = B.vol; B.g = new T.Group(); B.inst = {}; B.list = {}; put(0, 0);
+  const pts = [], v = V(), eat = (geo, m) => { const a = geo.attributes.position, k = Math.max(1, Math.floor(a.count / 700)); for (let i = 0; i < a.count; i += k) { v.fromBufferAttribute(a, i).applyMatrix4(m); if (v.y > 0) pts.push([Math.hypot(v.x, v.y), Math.atan2(v.y, Math.abs(v.x)), v.x < 0 ? -1 : 1, v.z]); } };
+  B.g.children.forEach(c => { eat(c.geometry, c.matrix); c.geometry.dispose(); }); Object.values(B.inst).forEach(q => q.a.forEach(m => eat(q.geo, m)));
+  B.g = g0; B.inst = i0; B.list = l0; B.vol = v0;
+  const edge = sd => { let best = null; for (let a = 24; a <= 54; a += 3) { let q = null; pts.forEach(p => { if (p[2] === sd && Math.abs(p[1] - a * D2R) < .06 && (!q || p[0] > q[0])) q = p; }); if (q) { const sc = q[0] * (1 - Math.abs(a - 39) * .006); if (!best || sc > best.sc) best = {sc, r: q[0], a: a * D2R, z: q[3]}; } } return best || {r: d.w, a: .68, z: 0}; };
+  const r = clamp(w * .95, .62, 1.05), E = [1, -1].map(sd => ({sd, ...edge(sd)}));
+  const onChain = x => { let b = null; for (let i = 0; i <= 700; i++) { const p = cv.getPoint(i / 700 * .3); if (!b || Math.abs(p.x - x) < Math.abs(b.x - x)) b = p; } return b; };
+  E.forEach(e => { e.R = e.r + r * .72; e.x = e.R * Math.cos(e.a); e.y = e.R * Math.sin(e.a); e.c = onChain(e.x); });
+  const cy = (E[0].c.y - E[0].y + E[1].c.y - E[1].y) / 2, cz = Math.max(...E.map(e => e.c.z - e.z));
+  put(cy, cz);
+  E.forEach(e => { const t = new T.TorusGeometry(r, .21, 10, 28); t.translate(e.sd * e.x, cy + e.y, cz + e.z); t.userData.vol = 2 * PI * r * PI * .044; B.metal(t); });
+  // the chain runs from one loop, round the neck, to the other, starting on a whole link
+  const off = {cable: r + w * .45, paper: r + w * 2.6, beads: r + w, pearls: r + w * 2, tennis: r + w}[S.chain] || r;
+  const ends = E.map(e => { const c = V(e.sd * e.x, cy + e.y, cz + e.z); let i = 0; for (; i < 700; i++) { const p = cv.getPoint(e.sd > 0 ? i / 2000 : 1 - i / 2000); if (Math.abs(p.x) > e.x && p.distanceTo(c) >= off) break; } return e.sd > 0 ? i / 2000 : 1 - i / 2000; });
+  const open = new T.CatmullRomCurve3(Array.from({length: 121}, (_, i) => cv.getPoint(ends[0] + (ends[1] - ends[0]) * i / 120)), false, "centripetal"); open.ends = true;
+  const first = open.getPoint(0); chain(B, open, S.chain, w, ["snake", "rope"].includes(S.chain) ? p => p.distanceTo(first) > .01 : undefined);
+  const big = Math.max(...pts.map(p => p[0])); return {y: cy + big * .25, r: Math.max(13, big * 2.6)};
 }
 function necklace(B) {
   const S = B.S, o = headOpts(S), d = dims(o), base = S.base, drop = {40: 48, 45: 74, 50: 100, 60: 150}[S.len] || 74, ew = S.layout === "ew", w = S.chainW || .8;
@@ -365,6 +388,7 @@ function necklace(B) {
     chain(B, cv, S.chain, w); const L = cv.getLength(), n = 7; for (let i = -3; i <= 3; i++) { const t = (i * 24 / L + 1) % 1, p = cv.getPointAt(t), oo = {...o, ct: S.ct * (i ? .5 : 1), design: i ? "none" : S.design, stone: S.mix === "alt" && i % 2 ? S.accent : S.stone}; B.in(at(p.x, p.y, p.z + .8).multiply(FACE), () => head(B, oo)); }
     return {y: 18, r: 56};
   }
+  if (isFixed(S)) return fixedPendant(B, o, d, drop, w, ew);
   chain(B, cv, S.chain, w);
   if (base === "lariat") {
     const l = 26 + d.h; B.stone("round", S.accent, .55, face(0, -1, 1), {collet: 1, beads: 4, beadR: .5});

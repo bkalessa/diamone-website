@@ -13,7 +13,7 @@ const clean = o => { // keep only known values, so an old or odd save or link st
   const s = {...D.DEFAULT}; for (const k in s) if (o && typeof o[k] === typeof s[k]) s[k] = o[k];
   const M = JEWEL.METALS, C = GEMS.CUTS, own = (m, k, d) => { if (!Object.hasOwn(m, s[k])) s[k] = d ?? D.DEFAULT[k]; };
   own(D.TYPES, "type"); s.base = s.type === "ring" ? "" : Object.hasOwn(D.BASE[s.type], s.base) ? s.base : Object.keys(D.BASE[s.type])[0];
-  [["design", D.DESIGN], ["setting", D.SETTING], ["layout", D.LAYOUT], ["cut", C], ["cut2", C], ["stone", ST], ["stone2", ST], ["accent", ST], ["accent2", ST], ["sideStone", ST], ["sides", D.SIDES], ["band", D.BAND], ["bandStones", D.BSTONES], ["cover", D.COVER], ["metal", M], ["head", {same: 1, ...M}], ["finish", JEWEL.FINISH], ["chain", D.CHAIN], ["wrist", D.WRIST], ["drop", D.DROP], ["mix", {one: 1, alt: 1}], ["match", D.MATCH], ["matchStones", D.BSTONES]].forEach(([k, m]) => own(m, k));
+  [["design", D.DESIGN], ["setting", D.SETTING], ["layout", D.LAYOUT], ["cut", C], ["cut2", C], ["stone", ST], ["stone2", ST], ["accent", ST], ["accent2", ST], ["sideStone", ST], ["sides", D.SIDES], ["band", D.BAND], ["bandStones", D.BSTONES], ["cover", D.COVER], ["metal", M], ["head", {same: 1, ...M}], ["finish", JEWEL.FINISH], ["chain", D.CHAIN], ["hang", D.HANG], ["wrist", D.WRIST], ["drop", D.DROP], ["mix", {one: 1, alt: 1}], ["match", D.MATCH], ["matchStones", D.BSTONES]].forEach(([k, m]) => own(m, k));
   const num = (k, a, b) => s[k] = Number.isFinite(s[k]) ? clamp(s[k], a, b) : D.DEFAULT[k]; num("ct", .05, 12); num("bandW", 1.2, 16); num("size", 2, 16); num("chainW", .4, 3); num("grams", 0, 900); if (![40, 45, 50, 60].includes(s.len)) s.len = 45; s.unsure = s.unsure ? 1 : 0; s.eng = s.eng.slice(0, 24); return s; };
 const encode = s => { const o = {}; for (const k in s) if (s[k] !== D.DEFAULT[k]) o[k] = s[k]; return SITE + "#d=" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const decode = h => { const m = /#d=([\w-]+)/.exec(h || ""); if (!m) return null; try { return clean(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))))); } catch (e) { return null; } };
@@ -145,7 +145,7 @@ function specs() {
   if (!isBandOnly()) { r.push([lineOf() ? "Largest stone" : "Main stone", `${cap(stoneWord(S.cut, S.stone))}${c}${ab}${ctw(S.ct)} (${dimText()})`]); if (!noHead()) r.push(["Setting", t(D.SETTING[S.setting]) + (S.design !== "none" ? c + t(D.DESIGN[S.design]) : "")]); }
   if (W) { const L = {}; Object.entries(W.list).forEach(([k, n]) => { const [st, cu, ct] = k.split("|"), id = stoneWord(cu, st); L[id] = L[id] || [0, 0]; L[id][0] += n; L[id][1] += n * +ct; }); const e = Object.entries(L); if (e.length) r.push(["All stones", e.map(([id, [n, ct]]) => ar() ? `${n} × ${id} (نحو ${ctw(ct)})` : `${n} × ${id} (about ${ctw(ct)})`).join(ar() ? "، " : ", ")]); }
   if (hasBand()) r.push(["Band", `${t(D.BAND[S.band])}${c}${mmw(mm(S.bandW))}${S.bandStones !== "none" ? c + t(D.BSTONES[S.bandStones]) : ""}`]);
-  if (hasChain()) r.push(["Chain", t(D.CHAIN[S.chain])]);
+  if (hasChain()) r.push(["Chain", t(D.CHAIN[S.chain]) + (S.type === "necklace" && S.base === "pendant" && S.hang === "fixed" ? c + (ar() ? t(D.HANG.fixed) : low(D.HANG.fixed)) : "")]);
   if (S.type === "ring") { r.push(["Ring size", S.unsure ? t("Not sure yet") : `US ${S.size} (${mmw(mm(JEWEL.usInner(S.size) * 2))})`]); if (S.match !== "none") r.push(["Matching bands", t(D.MATCH[S.match])]); if (S.eng.trim()) r.push(["Engraving", S.eng.trim()]); }
   if (S.type === "necklace" && S.base !== "collar") r.push(["Length", S.len + (ar() ? " سم" : " cm")]); if (S.type === "bracelet") r.push(["Wrist", t(D.WRIST[S.wrist])]);
   return r;
@@ -178,6 +178,7 @@ const STEPS = {
     ["stone2", "Second stone", t(ST[S.stone2][0]), () => stones("stone2"), two()]]],
   design: ["Design", () => [
     ["base", "Form", S.type === "ring" ? "" : t(D.BASE[S.type][S.base]), () => tiles("base", D.BASE[S.type], `base-${S.type}-`), S.type !== "ring"],
+    ["hang", "How it joins the chain", t(D.HANG[S.hang]), () => tiles("hang", D.HANG, "hang-"), S.type === "necklace" && S.base === "pendant"],
     ["layout", "Main stones", t(D.LAYOUT[S.layout]), () => tiles("layout", D.LAYOUT, "layout-"), S.type === "ring"],
     ["pos", "Position of the stone", t({single: "Upright", toi: "Upright", ew: "Sideways", none: "No main stone"}[S.layout]), () => words("layout", {single: "Upright", ew: "Sideways", ...(["bangle", "collar", "hoop"].includes(S.base) ? {none: "No main stone"} : {})}), S.type !== "ring" && ["pendant", "stud", "bangle", "chain", "tennis", "riviera", "graduated", "drop", "huggie", "collar", "hoop"].includes(S.base)],
     ["design", "Around the main stone", t(D.DESIGN[S.design]), () => tiles("design", D.DESIGN, "design-"), !noHead()],
